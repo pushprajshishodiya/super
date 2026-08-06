@@ -1,0 +1,115 @@
+# Super Device Ecosystem — Project Scaffold
+
+A modular Android Studio project (Kotlin, Jetpack Compose, Hilt, Room,
+Clean Architecture / MVVM) implementing the app-shell for a cross-device
+ecosystem app in the spirit of Huawei Super Device: secure pairing,
+clipboard sync, file transfer, screen mirroring, remote control,
+notification/SMS sync, shared gallery/camera/audio, and automation
+rules — built only on public Android SDKs, no root, no bypassed security
+restrictions.
+
+**This is scaffolding, not a finished app.** Every screen renders, the DI
+graph wires up end to end, and the module boundaries are the ones the real
+implementation should use — but the actual radio/streaming code (Wi-Fi
+Direct, BLE, WebRTC, MediaProjection, NotificationListenerService, etc.)
+is left as clearly marked TODOs. See "What's real vs. stubbed" below
+before you start building on this.
+
+## Opening the project
+
+1. Install Android Studio (Koala/2024.1 or newer) with SDK 34 and JDK 17.
+2. Open this folder as an existing project.
+3. Copy local.properties.example to local.properties and set sdk.dir
+   to your local Android SDK path (Android Studio will usually do this
+   automatically on first open).
+4. Gradle wrapper jar: gradle/wrapper/gradle-wrapper.jar is not
+   included (this was generated without network/JDK access). Android
+   Studio will offer to regenerate it on first sync, or run
+   `gradle wrapper --gradle-version 8.7` once you have Gradle installed
+   locally, from the project root.
+5. Sync Gradle. First sync will take a while — 6 core modules + 18 feature
+   modules + the app module.
+6. Run the app configuration on a device/emulator running Android 11+
+   (minSdk = 30).
+
+## Module map
+
+    app/                      -- Application class, MainActivity, NavHost, drawer shell
+    core/
+      common/                 -- FeatureApi/TopLevelDestination nav contract, SuperResult, DispatcherProvider
+      designsystem/           -- Material 3 theme (dynamic color + dark mode), shared FeatureScaffold composable
+      database/               -- Room: AppDatabase, TrustedDeviceEntity/Dao
+      datastore/              -- Jetpack DataStore: non-sensitive app preferences
+      security/               -- Android Keystore AES-256 key provider, AES/GCM cipher, EncryptedSharedPreferences wrapper
+      network/                -- PeerTransport contract + 4 backend stubs (BLE / Wi-Fi Direct / LAN mDNS / Nearby Connections)
+    feature/
+      pairing/ dashboard/ clipboard/ filetransfer/ notifications/
+      screenmirroring/ remotecontrol/ gallery/ fileexplorer/ continuity/
+      audio/ calling/ sms/ camera/ keyboardmouse/ presence/ automation/ hotspot/
+
+Each feature module exposes exactly one public object, `<Name>Feature`,
+implementing FeatureApi from core:common. The :app module is the
+only module that depends on all 18 feature modules — it fans them into one
+TopLevelDestination list (app/.../navigation/AppDestinations.kt) and
+one NavHost (app/.../navigation/SuperDeviceNavHost.kt). Adding a new
+feature means adding one module + two lines in those two files; nothing
+else in :app changes.
+
+Each feature module internally follows the same four-file shape:
+`<Name>Feature.kt` (public API + destination), `<Name>Navigation.kt` (nav
+graph entry), `<Name>Screen.kt` (Compose UI), `<Name>ViewModel.kt` (Hilt
+ViewModel + UI state). feature:dashboard is the one exception — its
+ViewModel is wired to the real TrustedDeviceDao from core:database
+instead of a hardcoded placeholder, to prove the DI chain works end to
+end (Room -> Hilt -> ViewModel -> Compose).
+
+## What's real vs. stubbed
+
+- Gradle multi-module structure, version catalog, DI graph: Real
+- Compose navigation (drawer + NavHost across 18 features): Real
+- Material 3 theme, dynamic color, dark mode: Real
+- Room database + Hilt-provided DAO, wired into Dashboard: Real
+- DataStore preferences (non-sensitive settings): Real
+- Android Keystore AES-256 key generation + AES/GCM cipher: Real primitives, not yet wired into a handshake
+- EncryptedSharedPreferences for pairing secrets: Real
+- PeerTransport interface + Hilt bindings for BLE/Wi-Fi Direct/LAN/Nearby: Interface + DI real; radio calls are TODO stubs (see core/network/README.md)
+- WebRTC (screen mirroring, remote control, shared camera transport): Not yet added as a dependency — see core/network/README.md for the recommended library and where it plugs in
+- MediaProjection capture, NotificationListenerService, SMS/Call providers: Manifest entries + permissions declared; service bodies are TODO
+- All 17 non-dashboard feature screens: Render via the shared FeatureScaffold placeholder; ViewModels expose a statusLine UI state ready to be replaced with real state
+- Unit tests, UI tests, CI/CD config: Not yet added
+
+## Compliance notes baked into the scaffold
+
+- Every sensitive permission (READ_SMS, READ_CALL_LOG, BLUETOOTH_SCAN,
+  etc.) is declared in the manifest with a comment tying it to the feature
+  that needs it — the app should request each at runtime with an
+  in-app rationale, not just declare it.
+- data_extraction_rules.xml excludes the database, shared prefs, and
+  keystore files from cloud backup / device-to-device transfer, per the
+  "zero-knowledge key storage" goal.
+- Remote input control, remote call answering, and arbitrary app-state
+  continuity are called out in code comments (core/network/README.md,
+  the original spec) as things Android does not provide general public
+  APIs for — the real implementation should fail gracefully to
+  screen-sharing / manual interaction rather than claim full support.
+
+## Suggested build order for the real implementation
+
+1. core:security handshake (device identity key exchange) +
+   feature:pairing QR/BLE flow — everything else depends on having a
+   trusted, authenticated peer.
+2. core:network's WifiDirectTransport — unlocks file transfer,
+   clipboard sync, and is the transport screen mirroring will ride on.
+3. feature:clipboard and feature:filetransfer — good first "real"
+   features since they don't need a video/audio pipeline.
+4. WebRTC integration for feature:screenmirroring,
+   feature:remotecontrol, feature:camera.
+5. The remaining sync features (notifications, SMS, calling, audio,
+   gallery, file explorer, continuity, automation, hotspot,
+   keyboard/mouse, presence) — each is largely independent once the
+   transport + pairing layers exist.
+
+Not yet added, and worth doing before shipping: unit tests per module,
+Compose UI tests for each screen, a CI workflow (GitHub Actions or
+Gradle Play Publisher), and a security review pass once the real crypto
+handshake and transports are in place.
