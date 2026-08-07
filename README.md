@@ -26,6 +26,8 @@ before you start building on this.
    not included is gradle/wrapper/gradle-wrapper.jar itself (a small
    compiled binary — this repo was assembled without a JDK compiler or
    network access available to produce or fetch it). Fix this with ONE of:
+   - Run `./scripts/fetch-gradle-wrapper.sh` from the project root (downloads
+     the jar and verifies it's valid before finishing) — simplest option, OR
    - Open the project in Android Studio and let it regenerate the
      wrapper on first sync (it detects the missing jar automatically), OR
    - If you have Gradle installed locally: `gradle wrapper --gradle-version 8.7`
@@ -35,7 +37,9 @@ before you start building on this.
      and place it at gradle/wrapper/gradle-wrapper.jar.
    Until one of these is done, `./gradlew` will fail with a
    ClassNotFoundException for org.gradle.wrapper.GradleWrapperMain —
-   that's this missing jar, not a project misconfiguration.
+   that's this missing jar, not a project misconfiguration. CI
+   (`.github/workflows/android-ci.yml`) already runs the fetch script
+   automatically, so this only matters for local builds.
 5. Sync Gradle. First sync will take a while — 6 core modules + 18 feature
    modules + the app module.
 6. Run the app configuration on a device/emulator running Android 11+

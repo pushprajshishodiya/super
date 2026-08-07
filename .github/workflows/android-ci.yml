@@ -23,8 +23,10 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Fetch Gradle wrapper jar
+        run: |
+          chmod +x scripts/fetch-gradle-wrapper.sh
+          ./scripts/fetch-gradle-wrapper.sh
 
       - name: Lint (all modules)
         run: ./gradlew lint
@@ -62,8 +64,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Fetch Gradle wrapper jar
+        run: |
+          chmod +x scripts/fetch-gradle-wrapper.sh
+          ./scripts/fetch-gradle-wrapper.sh
 
       - name: Run instrumented tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
