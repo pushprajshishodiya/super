@@ -87,7 +87,7 @@ class PairingRepository @Inject constructor(
      * and SAS the responder computed in step 2).
      */
     fun completeAsInitiator(scannedResponderQrBytes: ByteArray): PairingHandshakeResult {
-        val session = activeSession as? PairingSession
+        val session = activeSession
             ?: throw PairingException("No pairing session in progress")
         val responseMessage = PairingMessageCodec.decode(scannedResponderQrBytes) as? PairingMessage.Response
             ?: throw PairingException("Scanned code is not a valid Super Device pairing response")
