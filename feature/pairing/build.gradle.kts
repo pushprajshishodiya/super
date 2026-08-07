@@ -49,6 +49,18 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
 
+    // QR generation (pure Java, no Android dependency); the resulting Bitmap
+    // renders directly in Compose via Bitmap.asImageBitmap(), no extra image
+    // library needed.
+    implementation(libs.zxing.core)
+
+    // QR scanning: CameraX for the live preview + ML Kit for on-device barcode decoding
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.mlkit.barcode.scanning)
+
     testImplementation(libs.junit)
     debugImplementation(libs.compose.ui.tooling)
 }

@@ -1,5 +1,6 @@
 package com.superdevice.pairing
 
+import android.Manifest
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import com.superdevice.core.common.navigation.FeatureApi
@@ -17,6 +18,6 @@ object PairingFeature : FeatureApi {
         route = ROUTE,
         labelRes = R.string.feature_pairing_label,
         icon = Icons.Filled.Link,
-        requiredPermissions = listOf(),
+        requiredPermissions = listOf(Manifest.permission.CAMERA),
     )
 }

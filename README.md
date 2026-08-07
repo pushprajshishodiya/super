@@ -70,13 +70,14 @@ end (Room -> Hilt -> ViewModel -> Compose).
 - Material 3 theme, dynamic color, dark mode: Real
 - Room database + Hilt-provided DAO, wired into Dashboard: Real
 - DataStore preferences (non-sensitive settings): Real
-- Android Keystore AES-256 key generation + AES/GCM cipher: Real primitives, not yet wired into a handshake
+- Android Keystore AES-256 key generation + AES/GCM cipher: Real (payload encryption primitives, ready for use once a transport exists)
+- **Device pairing handshake (`core:security` + `feature:pairing`): Real.** Ephemeral ECDH (P-256) key agreement authenticated by a human-verified short authentication string (SAS) — the same pattern as Bluetooth Secure Simple Pairing / ZRTP / Signal safety numbers. Works end-to-end today via two QR-code scans, with no dependency on Wi-Fi Direct/BLE being implemented yet. See `core/security/README.md` for the full protocol writeup and `PairingSessionTest` for tests that simulate a complete handshake *and* an active MITM relay attack being detected.
 - EncryptedSharedPreferences for pairing secrets: Real
-- PeerTransport interface + Hilt bindings for BLE/Wi-Fi Direct/LAN/Nearby: Interface + DI real; radio calls are TODO stubs (see core/network/README.md)
+- PeerTransport interface + Hilt bindings for BLE/Wi-Fi Direct/LAN/Nearby: Interface + DI real; radio calls are TODO stubs (see core/network/README.md). Pairing doesn't need this yet — see above.
 - WebRTC (screen mirroring, remote control, shared camera transport): Not yet added as a dependency — see core/network/README.md for the recommended library and where it plugs in
 - MediaProjection capture, NotificationListenerService, SMS/Call providers: Manifest entries + permissions declared; service bodies are TODO
-- All 17 non-dashboard feature screens: Render via the shared FeatureScaffold placeholder; ViewModels expose a statusLine UI state ready to be replaced with real state
-- Unit tests, UI tests, CI/CD config: Not yet added
+- feature:pairing: Real (see above). All other 16 feature screens: Render via the shared FeatureScaffold placeholder; ViewModels expose a statusLine UI state ready to be replaced with real state
+- Unit tests: `core:common` (SuperResult) and `core:security` (HKDF against RFC 5869 vectors, full pairing handshake simulation, MITM detection). UI tests, broader coverage: not yet added
 
 ## Compliance notes baked into the scaffold
 
@@ -95,9 +96,8 @@ end (Room -> Hilt -> ViewModel -> Compose).
 
 ## Suggested build order for the real implementation
 
-1. core:security handshake (device identity key exchange) +
-   feature:pairing QR/BLE flow — everything else depends on having a
-   trusted, authenticated peer.
+1. ~~core:security handshake (device identity key exchange) +
+   feature:pairing QR flow~~ — **done.** See `core/security/README.md`.
 2. core:network's WifiDirectTransport — unlocks file transfer,
    clipboard sync, and is the transport screen mirroring will ride on.
 3. feature:clipboard and feature:filetransfer — good first "real"
