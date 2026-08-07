@@ -3,7 +3,7 @@ package com.superdevice.core.common.di
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.SingletonComponent
+import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Module

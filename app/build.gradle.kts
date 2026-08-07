@@ -35,6 +35,12 @@ android {
         buildConfig = true
     }
 
+    composeOptions {
+        // Kotlin 1.9.24 requires Compose Compiler 1.5.14 -- see
+        // https://developer.android.com/jetpack/androidx/releases/compose-kotlin
+        kotlinCompilerExtensionVersion = "1.5.14"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
