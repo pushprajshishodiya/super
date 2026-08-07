@@ -7,8 +7,8 @@ import com.superdevice.core.network.transport.LanMdnsTransportQualifier
 import com.superdevice.core.network.transport.NearbyConnectionsTransport
 import com.superdevice.core.network.transport.NearbyConnectionsTransportQualifier
 import com.superdevice.core.network.transport.PeerTransport
-import com.superdevice.core.network.transport.WifiDirectTransport
 import com.superdevice.core.network.transport.WifiDirectTransportQualifier
+import com.superdevice.core.network.transport.wifidirect.WifiDirectTransport
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

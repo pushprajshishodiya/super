@@ -21,10 +21,11 @@ import javax.inject.Singleton
  *
  * DESIGN NOTE on the Confirm step: [PairingSession] supports a full
  * signed Confirm/verifyConfirm exchange (see its KDoc), which is what
- * the real transport (`core:network`'s `WifiDirectTransport`, still a
- * stub) should run automatically once devices are actually connected --
- * proving each side still holds its identity private key for *this*
- * session, not just at Init/Response time.
+ * the real transport (`core:network`'s `WifiDirectTransport`, now
+ * implemented -- see `core/network/README.md` -- but not yet wired into
+ * this flow) should run automatically once devices are actually
+ * connected -- proving each side still holds its identity private key
+ * for *this* session, not just at Init/Response time.
  *
  * This QR-only flow intentionally does NOT ask the user to scan a third
  * QR code for that signature exchange. By the time both screens show a

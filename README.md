@@ -22,11 +22,20 @@ before you start building on this.
 3. Copy local.properties.example to local.properties and set sdk.dir
    to your local Android SDK path (Android Studio will usually do this
    automatically on first open).
-4. Gradle wrapper jar: gradle/wrapper/gradle-wrapper.jar is not
-   included (this was generated without network/JDK access). Android
-   Studio will offer to regenerate it on first sync, or run
-   `gradle wrapper --gradle-version 8.7` once you have Gradle installed
-   locally, from the project root.
+4. Gradle wrapper: gradlew and gradlew.bat are included. The one piece
+   not included is gradle/wrapper/gradle-wrapper.jar itself (a small
+   compiled binary — this repo was assembled without a JDK compiler or
+   network access available to produce or fetch it). Fix this with ONE of:
+   - Open the project in Android Studio and let it regenerate the
+     wrapper on first sync (it detects the missing jar automatically), OR
+   - If you have Gradle installed locally: `gradle wrapper --gradle-version 8.7`
+     from the project root, OR
+   - Download gradle-wrapper.jar matching Gradle 8.7 from
+     https://github.com/gradle/gradle/raw/v8.7.0/gradle/wrapper/gradle-wrapper.jar
+     and place it at gradle/wrapper/gradle-wrapper.jar.
+   Until one of these is done, `./gradlew` will fail with a
+   ClassNotFoundException for org.gradle.wrapper.GradleWrapperMain —
+   that's this missing jar, not a project misconfiguration.
 5. Sync Gradle. First sync will take a while — 6 core modules + 18 feature
    modules + the app module.
 6. Run the app configuration on a device/emulator running Android 11+
@@ -73,7 +82,8 @@ end (Room -> Hilt -> ViewModel -> Compose).
 - Android Keystore AES-256 key generation + AES/GCM cipher: Real (payload encryption primitives, ready for use once a transport exists)
 - **Device pairing handshake (`core:security` + `feature:pairing`): Real.** Ephemeral ECDH (P-256) key agreement authenticated by a human-verified short authentication string (SAS) — the same pattern as Bluetooth Secure Simple Pairing / ZRTP / Signal safety numbers. Works end-to-end today via two QR-code scans, with no dependency on Wi-Fi Direct/BLE being implemented yet. See `core/security/README.md` for the full protocol writeup and `PairingSessionTest` for tests that simulate a complete handshake *and* an active MITM relay attack being detected.
 - EncryptedSharedPreferences for pairing secrets: Real
-- PeerTransport interface + Hilt bindings for BLE/Wi-Fi Direct/LAN/Nearby: Interface + DI real; radio calls are TODO stubs (see core/network/README.md). Pairing doesn't need this yet — see above.
+- **Wi-Fi Direct transport (`core:network`'s `WifiDirectTransport`): Real.** `WifiP2pManager`-based discovery/connection + a length-prefixed TCP socket for the data path. See `core/network/README.md`. Not yet encrypted (the pairing session key isn't wired onto the socket yet) and not yet wired into any feature — `feature:filetransfer`/`feature:clipboard` are the natural next consumers.
+- PeerTransport interface + Hilt bindings for BLE/LAN/Nearby: Interface + DI real; radio calls are TODO stubs (see core/network/README.md).
 - WebRTC (screen mirroring, remote control, shared camera transport): Not yet added as a dependency — see core/network/README.md for the recommended library and where it plugs in
 - MediaProjection capture, NotificationListenerService, SMS/Call providers: Manifest entries + permissions declared; service bodies are TODO
 - feature:pairing: Real (see above). All other 16 feature screens: Render via the shared FeatureScaffold placeholder; ViewModels expose a statusLine UI state ready to be replaced with real state
@@ -98,8 +108,9 @@ end (Room -> Hilt -> ViewModel -> Compose).
 
 1. ~~core:security handshake (device identity key exchange) +
    feature:pairing QR flow~~ — **done.** See `core/security/README.md`.
-2. core:network's WifiDirectTransport — unlocks file transfer,
-   clipboard sync, and is the transport screen mirroring will ride on.
+2. ~~core:network's WifiDirectTransport~~ — **done.** See
+   `core/network/README.md`. Still needs encryption wired on before it
+   carries real user data, and isn't consumed by any feature yet.
 3. feature:clipboard and feature:filetransfer — good first "real"
    features since they don't need a video/audio pipeline.
 4. WebRTC integration for feature:screenmirroring,
