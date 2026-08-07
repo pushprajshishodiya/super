@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
  * Once a feature is built out, it can stop using this and compose its own
  * screen — this is purely scaffolding for the empty state.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeatureScaffold(
     title: String,
