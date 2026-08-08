@@ -30,8 +30,12 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 
-    <!-- Some discovery paths still require coarse/fine location pre-Android 12 -->
+    <!-- Some discovery paths still require coarse/fine location pre-Android 12.
+         Lint's CoarseFineLocation check requires COARSE alongside FINE
+         whenever FINE is requested, regardless of maxSdkVersion scoping. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"
         android:maxSdkVersion="30" />
 
     <!-- QR pairing -->
@@ -109,10 +113,14 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- Notification mirroring requires a NotificationListenerService, granted manually by the user -->
+        <!-- Notification mirroring requires a NotificationListenerService, granted manually by the user.
+             exported="true" is required here -- the system needs to bind to this service to
+             deliver notification callbacks. android:permission (only held by the system) is
+             what actually restricts binding, not exported="false" -- setting exported="false"
+             would silently prevent the system from ever binding to this service at all. -->
         <service
             android:name="com.superdevice.notifications.SuperDeviceNotificationListener"
-            android:exported="false"
+            android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
