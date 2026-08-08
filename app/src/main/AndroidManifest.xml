@@ -114,9 +114,9 @@
             android:foregroundServiceType="dataSync" />
 
         <!-- Notification mirroring requires a NotificationListenerService, granted manually by the user.
-             exported="true" is required here -- the system needs to bind to this service to
+             exported="true" is required here: the system needs to bind to this service to
              deliver notification callbacks. android:permission (only held by the system) is
-             what actually restricts binding, not exported="false" -- setting exported="false"
+             what actually restricts binding, not exported="false"; setting exported="false"
              would silently prevent the system from ever binding to this service at all. -->
         <service
             android:name="com.superdevice.notifications.SuperDeviceNotificationListener"
