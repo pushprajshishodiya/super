@@ -42,6 +42,13 @@ structure and DI wiring are in place, most feature logic is not (see the
 - Comment `TODO`s with what real API/library should replace the stub
   (see `core/network/TransportBackends.kt` for the pattern), not just
   `// TODO: implement`.
+- XML comments (`AndroidManifest.xml`, resource files) can never contain
+  `--` anywhere in the body, only as the `<!--`/`-->` delimiters
+  themselves -- an em dash written as `--` inside a comment breaks the
+  manifest merger with a parse error, not a lint warning. Use `:`, `;`,
+  or a real em dash character (`—`) instead. Run
+  `python3 -c "import xml.etree.ElementTree as ET; ET.parse('path/to/file.xml')"`
+  on any manifest/resource file you hand-edit if you're unsure.
 
 ## Security-sensitive changes
 

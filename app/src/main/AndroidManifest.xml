@@ -77,6 +77,15 @@
     <!-- Biometric-gated Keystore operations -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- CAMERA (QR pairing) and telephony (SMS sync) permissions above would
+         otherwise imply this hardware is required, which hides the app from
+         Chrome OS / Chromebook devices that lack it. required="false" says
+         those features degrade gracefully instead, consistent with this
+         app's stated goal of never assuming hardware/OS capabilities it
+         hasn't checked for at runtime. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
     <application
         android:name=".SuperDeviceApplication"
         android:allowBackup="false"
