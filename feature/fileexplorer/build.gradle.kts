@@ -54,6 +54,7 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.documentfile)
 
     testImplementation(libs.junit)
     debugImplementation(libs.compose.ui.tooling)

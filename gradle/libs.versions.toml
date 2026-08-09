@@ -49,6 +49,7 @@ security-crypto = { group = "androidx.security", name = "security-crypto", versi
 biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 nearby-connections = { group = "com.google.android.gms", name = "play-services-nearby", version.ref = "nearby" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
+documentfile = { group = "androidx.documentfile", name = "documentfile", version = "1.0.1" }
 camerax-core = { group = "androidx.camera", name = "camera-core", version.ref = "cameraX" }
 camerax-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "cameraX" }
 camerax-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "cameraX" }

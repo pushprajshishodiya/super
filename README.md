@@ -90,7 +90,8 @@ end (Room -> Hilt -> ViewModel -> Compose).
 - PeerTransport interface + Hilt bindings for BLE/LAN/Nearby: Interface + DI real; radio calls are TODO stubs (see core/network/README.md).
 - WebRTC (screen mirroring, remote control, shared camera transport): Not yet added as a dependency — see core/network/README.md for the recommended library and where it plugs in
 - MediaProjection capture, NotificationListenerService, SMS/Call providers: Manifest entries + permissions declared; service bodies are TODO
-- feature:pairing: Real (see above). All other 16 feature screens: Render via the shared FeatureScaffold placeholder; ViewModels expose a statusLine UI state ready to be replaced with real state
+- **feature:fileexplorer: Real.** Request/response protocol over `PeerTransport` (list/delete/rename/download), Storage Access Framework for local folder access (the only sanctioned way to browse a user-chosen folder on modern Android -- see `feature/fileexplorer/data/SafFileAccess.kt`'s KDoc), a message-pump repository handling both serving and browsing roles over one connection, and a full breadcrumb browsing UI. Requires an active Wi-Fi Direct connection (same encryption gap as the rest of `core:network`). Codec covered by `FileExplorerMessageCodecTest`.
+- feature:pairing: Real (see above). All other 15 feature screens: Render via the shared FeatureScaffold placeholder; ViewModels expose a statusLine UI state ready to be replaced with real state
 - Unit tests: `core:common` (SuperResult) and `core:security` (HKDF against RFC 5869 vectors, full pairing handshake simulation, MITM detection). UI tests, broader coverage: not yet added
 
 ## Compliance notes baked into the scaffold
