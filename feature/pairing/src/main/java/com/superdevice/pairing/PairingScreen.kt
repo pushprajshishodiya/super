@@ -87,15 +87,21 @@ private fun PairingScreen(
                     payload = uiState.qrBitmapPayload,
                     sasCode = uiState.result.sasCode,
                     peerDisplayName = uiState.result.peerDisplayName,
-                    onCodesMatch = { viewModel.confirmSas(uiState.result) },
+                    onCodesMatch = { viewModel.confirmSasAsResponder(uiState.result, uiState.qrBitmapPayload) },
                     onCodesDontMatch = viewModel::rejectSasMismatch,
                 )
 
                 is PairingUiState.AwaitingSasConfirmation -> SasConfirmationContent(
                     sasCode = uiState.result.sasCode,
                     peerDisplayName = uiState.result.peerDisplayName,
-                    onCodesMatch = { viewModel.confirmSas(uiState.result) },
+                    onCodesMatch = { viewModel.confirmSasAsInitiator(uiState.result) },
                     onCodesDontMatch = viewModel::rejectSasMismatch,
+                )
+
+                is PairingUiState.ResponderConfirmedKeepQrVisible -> ResponderConfirmedKeepQrVisibleContent(
+                    payload = uiState.qrBitmapPayload,
+                    peerDisplayName = uiState.peerDisplayName,
+                    onDone = { viewModel.finishAsResponder(uiState.peerDisplayName) },
                 )
 
                 is PairingUiState.Paired -> PairedContent(
@@ -168,7 +174,7 @@ private fun ShowResponderQrWithSasContent(
     SasCodeCard(sasCode)
     Spacer(Modifier.height(16.dp))
     Text(
-        "Once they've scanned this and their screen shows the same code above, confirm below.",
+        "Once their screen shows the same code above, confirm below. This code will stay visible afterward so they can finish scanning it.",
         style = MaterialTheme.typography.bodyMedium,
     )
     Spacer(Modifier.height(16.dp))
@@ -261,6 +267,26 @@ private fun ScanQrContent(onQrCodeDetected: (String) -> Unit) {
         Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
             Text("Grant camera access")
         }
+    }
+}
+
+@Composable
+private fun ResponderConfirmedKeepQrVisibleContent(payload: ByteArray, peerDisplayName: String, onDone: () -> Unit) {
+    val bitmap = remember(payload) { QrCode.encodeToBitmap(payload) }
+    Text("Saved on this device", style = MaterialTheme.typography.titleLarge)
+    Text(
+        "Keep this code visible until $peerDisplayName finishes scanning it on their screen. " +
+            "Only tap Done once they've confirmed pairing on their device too.",
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+    )
+    Image(
+        bitmap = bitmap.asImageBitmap(),
+        contentDescription = "Pairing response QR code",
+        modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(bottom = 24.dp),
+    )
+    Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+        Text("Done — they've scanned it")
     }
 }
 

@@ -31,6 +31,15 @@ sealed interface PairingUiState {
     data object ScanningAsResponder : PairingUiState
     data class ShowingResponderQrWithSas(val qrBitmapPayload: ByteArray, val result: PairingHandshakeResult) : PairingUiState
     data class AwaitingSasConfirmation(val result: PairingHandshakeResult) : PairingUiState
+    /**
+     * Responder has confirmed and their side is already persisted, but the
+     * initiator may not have scanned this QR yet. Keeps the QR bitmap on
+     * screen and requires an explicit tap to leave -- fixes a real bug
+     * where the responder confirming immediately navigated away, making
+     * their QR vanish before the initiator got a chance to scan it, so
+     * only the responder's side ever ended up paired.
+     */
+    data class ResponderConfirmedKeepQrVisible(val qrBitmapPayload: ByteArray, val peerDisplayName: String) : PairingUiState
     data class Paired(val peerDisplayName: String) : PairingUiState
     data class Error(val message: String) : PairingUiState
 }
@@ -84,14 +93,30 @@ class PairingViewModel @Inject constructor(
         }
     }
 
-    /** Responder taps this after showing their SAS/QR2, once they've visually compared it and it matches. */
-    fun confirmSasFromResponderScreen(result: PairingHandshakeResult) = confirmSas(result)
+    /**
+     * Responder taps this after comparing the SAS. Persists immediately, but
+     * deliberately does NOT navigate away -- see [PairingUiState.ResponderConfirmedKeepQrVisible]'s
+     * KDoc. The responder must tap "Done" themselves once the initiator has
+     * had a chance to scan this QR.
+     */
+    fun confirmSasAsResponder(result: PairingHandshakeResult, qrBitmapPayload: ByteArray) {
+        viewModelScope.launch {
+            repository.confirmAndPersist(result)
+            _uiState.value = PairingUiState.ResponderConfirmedKeepQrVisible(qrBitmapPayload, result.peerDisplayName)
+        }
+    }
 
-    fun confirmSas(result: PairingHandshakeResult) {
+    /** Initiator taps this after comparing the SAS. No QR is on screen at this point, so it's safe to navigate straight to Paired. */
+    fun confirmSasAsInitiator(result: PairingHandshakeResult) {
         viewModelScope.launch {
             repository.confirmAndPersist(result)
             _uiState.value = PairingUiState.Paired(result.peerDisplayName)
         }
+    }
+
+    /** Responder taps this once they're confident the initiator has scanned the QR (or is giving up waiting). */
+    fun finishAsResponder(peerDisplayName: String) {
+        _uiState.value = PairingUiState.Paired(peerDisplayName)
     }
 
     fun rejectSasMismatch() {
